@@ -11,6 +11,9 @@ This is your starting point for Week 3. Create your own copy with **Use this tem
 | `python_basics/` | Your Python practice scripts go here. |
 | `src/` | Code you will test: `chatbot/` (a returns-policy chatbot) and `agent/` (a customer-support agent). Treat both as black boxes: test them through their functions and don't read their code. |
 | `tests/` | Your pytest tests. `test_setup.py` checks your environment is ready. |
+| `sql/data-quality.sql/` | SQL queries to check on various rules for the data in bd. |
+| `python_basics//` | Practise python modules and commands |
+| `src/profile_validator.py/` | Users' profile validations rewritten in python. Checks user set notification, turned off and did not set anything at all.|
 
 ## You need
 
