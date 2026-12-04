@@ -8,7 +8,7 @@ def test_add_product_to_cart(cart, product_id):
         f"{URL}/carts/{cart}",
         json={
             "product_id": product_id,
-            # "quantity": 1,
+            "quantity": 1,
         },
         timeout=10,
     )
