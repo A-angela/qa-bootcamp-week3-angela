@@ -59,3 +59,29 @@ You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tes
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+
+The experiments/test_chatbot_rules.py file contains rule-based checks for the returns-policy chatbot. It uses human labels to compare expected answer quality with simple keyword and policy checks, including parameterized tests across the chatbot's answers. It also includes a repeated-run reliability check for asking the same question multiple times.
+
+The similarity experiment compares chatbot answers with reference policy answers using Python's built-in difflib and a selected similarity threshold. These experiments help identify answers that are caught, passed, missed, or incorrectly flagged by automated evaluation methods.
+
+
+Agent regression tests
+
+The tests/test_agent.py file contains regression tests for the mock customer-support agent. The tests verify that the agent:
+
+•
+Selects the correct tools in the correct order.
+
+•
+Uses the exact order IDs and refund amounts required.
+
+•
+Leaves orders in the expected final state.
+
+•
+Does not take unnecessary steps or call forbidden tools.
+
+The tests intentionally expose known defects in the mock agent, including incorrect tool selection, incorrect state changes, and an incorrect refund argument type.
+
+
+
