@@ -1,5 +1,5 @@
 import pytest
-from src.profile_validator import is_notified, Profile, Settings
+from profile_validator import is_notified, Profile, Settings
 
 @pytest.mark.parametrize(
     "user, expected_result",
