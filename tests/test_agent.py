@@ -1,5 +1,5 @@
 import pytest
-from src.agent.support_agent import run_agent
+from agent.support_agent import run_agent
 
 
 CASES = [
