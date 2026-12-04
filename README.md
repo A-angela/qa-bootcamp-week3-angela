@@ -47,41 +47,137 @@ Install the packages:
 pip install -r requirements.txt
 ```
 
-## Run the tests
+## Setup
+
+Install the packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Running the tests
+
+Run the regular regression tests in `tests/`:
 
 ```bash
 pytest
 ```
 
-You should see `1 passed`. Because `pytest.ini` puts `src` on the path, your tests can import the code directly:
+Run the chatbot experiments separately:
+
+```bash
+pytest experiments/
+```
+
+Use `-v` to display each test name:
+
+```bash
+pytest -v
+```
+
+Use `-s` to display output printed by the tests:
+
+```bash
+pytest -s experiments/
+```
+
+Use `-rx` to display the reasons for tests marked as expected failures:
+
+```bash
+pytest -rx
+```
+
+## Imports
+
+Because `pytest.ini` adds `src/` to Python's import path, tests can import the application code directly:
 
 ```python
 from chatbot import ask, all_answers
 from agent import run_agent
 ```
+## Test coverage
 
-The experiments/test_chatbot_rules.py file contains rule-based checks for the returns-policy chatbot. It uses human labels to compare expected answer quality with simple keyword and policy checks, including parameterized tests across the chatbot's answers. It also includes a repeated-run reliability check for asking the same question multiple times.
+### Chatbot experiments
 
-The similarity experiment compares chatbot answers with reference policy answers using Python's built-in difflib and a selected similarity threshold. These experiments help identify answers that are caught, passed, missed, or incorrectly flagged by automated evaluation methods.
+The `experiments/test_chatbot_rules.py` file contains rule-based checks for the returns-policy chatbot. It compares human labels with simple keyword and policy checks and uses parameterized tests to evaluate multiple chatbot answers.
 
+It also includes a repeated-run reliability experiment that asks the same question multiple times and counts how many answers pass the rule check.
 
-Agent regression tests
+The similarity experiment compares chatbot answers with reference policy answers using Python's built-in `difflib` and a selected similarity threshold. It classifies results as answers that were caught, passed, missed, or incorrectly flagged.
 
-The tests/test_agent.py file contains regression tests for the mock customer-support agent. The tests verify that the agent:
+### Agent regression tests
 
-•
-Selects the correct tools in the correct order.
+The `tests/test_agent.py` file contains regression tests for the mock customer-support agent. The tests check whether the agent:
 
-•
-Uses the exact order IDs and refund amounts required.
+- Selects the correct tools in the correct order.
+- Uses the correct order IDs and refund amounts.
+- Leaves orders in the expected final state.
+- Avoids unnecessary steps and forbidden tools.
 
-•
-Leaves orders in the expected final state.
+The `tests/test_capstone_ai_features.py` file focuses on two risks:
 
-•
-Does not take unnecessary steps or call forbidden tools.
+- Correctly cancelling a pending order.
+- Looking up an order's status without changing the order.
 
-The tests intentionally expose known defects in the mock agent, including incorrect tool selection, incorrect state changes, and an incorrect refund argument type.
+### Database tests
 
+The `tests/test_capstone_shop_database.py` file checks database integrity rules, including:
 
+- Every order references an existing customer.
+- Every order item references an existing product.
 
+The `tests/test_shop_data.py` file checks additional data-integrity rules, including valid customer references and unique customer email addresses.
+
+### Known expected failures
+
+Some tests are marked with `xfail(strict=True)` because they expose confirmed defects in the mock agent or shop database.
+
+Known defects include:
+
+- The agent attempts to refund delivered order `2002` when asked to cancel it.
+- The agent cancels order `1003` when the customer only asks for its status.
+- The agent passes the refund amount as the string `"80"` instead of the numeric value `80.0`.
+- Orders `1`, `24`, and `48` reference customers that do not exist.
+- Some customer email addresses are duplicated in the database.
+
+These tests should appear as `XFAIL` rather than ordinary failures. The assertions and expected values remain unchanged so that the defects remain visible.
+
+With `strict=True`, a test that unexpectedly starts passing is reported as a failure. This is useful because it alerts the team that the known defect may have been fixed and that the test or `xfail` marker should be reviewed.
+
+## Continuous Integration
+
+GitHub Actions runs the regular test suite automatically after code is pushed.
+
+The workflow is located at:
+
+```text
+.github/workflows/tests.yml
+```
+
+The workflow creates a clean environment, installs Python and the project dependencies, and runs:
+
+```bash
+pytest
+```
+
+This checks that the tests work outside the local development environment.
+
+### CI test commands
+
+To run the same regular test suite locally:
+
+```bash
+pytest
+```
+
+To see the reasons for expected failures:
+
+```bash
+pytest -rx
+```
+
+The chatbot experiments are kept separate and can be run locally with:
+
+```bash
+pytest experiments/
+```
